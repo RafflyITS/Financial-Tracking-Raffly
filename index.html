@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catatan Keuangan - Financial Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #3366cc;
+            --success: #0ca30c;
+            --danger: #d03b3b;
+            --warning: #fab219;
+            --bg-light: #f8f7f5;
+            --bg-card: #ffffff;
+            --bg-dark: #1a1a19;
+            --text-primary: #0b0b0b;
+            --text-secondary: #52514e;
+            --text-muted: #898781;
+            --border: #e1e0d9;
+        }
+
+        [data-mode="dark"] {
+            --bg-light: #0a0a0a;
+            --bg-card: #1a1a19;
+            --text-primary: #ffffff;
+            --text-secondary: #c3c2b7;
+            --text-muted: #898781;
+            --border: #2c2c2a;
+        }
+
+        html {
+            color-scheme: light dark;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+            background: var(--bg-light);
+            color: var(--text-primary);
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 1.5rem;
+            min-height: 100vh;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .theme-toggle {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.2s;
+        }
+
+        .theme-toggle:hover {
+            background: var(--border);
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 2rem;
+        }
+
+        .summary-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            transition: all 0.3s;
+        }
+
+        .summary-card:hover {
+            border-color: var(--text-muted);
+            transform: translateY(-2px);
+        }
+
+        .summary-card .label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+
+        .summary-card .value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .summary-card.income .value {
+            color: var(--success);
+        }
+
+        .summary-card.expense .value {
+            color: var(--danger);
+        }
+
+        .input-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            background: var(--bg-light);
+            color: var(--text-primary);
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: var(--bg-card);
+            box-shadow: 0 0 0 3px rgba(51, 102, 204, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .form-row-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 0.8fr;
+            gap: 12px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            background: #2953b0;
+            transform: translateY(-1px);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button.btn-danger {
+            background: var(--danger);
+            width: auto;
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        button.btn-danger:hover {
+            background: #b82e2e;
+        }
+
+        .transactions-section {
+            margin-top: 1rem;
+        }
+
+        .transactions-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+        }
+
+        .transaction-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s;
+        }
+
+        .transaction-item:hover {
+            border-color: var(--text-muted);
+            background: var(--bg-light);
+        }
+
+        .transaction-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .transaction-emoji {
+            font-size: 24px;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-light);
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+
+        .transaction-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .transaction-desc {
+            font-size: 14px;
+            color: var(--text-primary);
+            font-weight: 500;
+            margin-bottom: 4px;
+            word-break: break-word;
+        }
+
+        .transaction-category {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .transaction-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .transaction-amount {
+            font-size: 15px;
+            font-weight: 700;
+            text-align: right;
+            min-width: 90px;
+        }
+
+        .transaction-amount.income {
+            color: var(--success);
+        }
+
+        .transaction-amount.expense {
+            color: var(--danger);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2.5rem 1.5rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 1rem;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .form-row-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .transaction-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .transaction-right {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .transaction-amount {
+                order: -1;
+            }
+        }
+
+        .stats-bar {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Catatan Keuangan</h1>
+            <button class="theme-toggle" onclick="toggleDarkMode()" title="Toggle dark mode">🌙</button>
+        </div>
+
+        <div class="summary">
+            <div class="summary-card income">
+                <div class="label">Total Pemasukan</div>
+                <div class="value" id="totalIncome">Rp 0</div>
+            </div>
+            <div class="summary-card expense">
+                <div class="label">Total Pengeluaran</div>
+                <div class="value" id="totalExpense">Rp 0</div>
+            </div>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-label">Saldo</div>
+                <div class="stat-value" id="balance" style="color: var(--primary);">Rp 0</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Total Transaksi</div>
+                <div class="stat-value" id="totalTx" style="color: var(--text-secondary);">0</div>
+            </div>
+        </div>
+
+        <div class="input-section">
+            <div class="form-group">
+                <label>Deskripsi Transaksi</label>
+                <input type="text" id="description" placeholder="Contoh: Beli makanan, Bayar listrik..." maxlength="50">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Jumlah (Rp)</label>
+                    <input type="number" id="amount" placeholder="50000" min="0" max="999999999">
+                </div>
+                <div class="form-group">
+                    <label>Kategori</label>
+                    <select id="category">
+                        <option value="food">🍕 Makanan</option>
+                        <option value="transport">🚗 Transport</option>
+                        <option value="shopping">🛍️ Belanja</option>
+                        <option value="entertainment">🎬 Hiburan</option>
+                        <option value="utilities">💡 Tagihan</option>
+                        <option value="health">⚕️ Kesehatan</option>
+                        <option value="salary">💼 Gaji</option>
+                        <option value="other">📌 Lainnya</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row-3">
+                <div class="form-group" style="grid-column: 1;">
+                    <label>Tipe</label>
+                    <select id="type" onchange="updateCategoryByType()">
+                        <option value="expense">Pengeluaran</option>
+                        <option value="income">Pemasukan</option>
+                    </select>
+                </div>
+                <div style="grid-column: 2 / 4; display: flex; align-items: flex-end;">
+                    <button onclick="addTransaction()" style="margin-bottom: 0;">✨ Tambah</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="transactions-section">
+            <div class="transactions-title">📋 Riwayat Transaksi</div>
+            <div id="transactionsList"></div>
+        </div>
+    </div>
+
+    <script>
+        const categoryEmojis = {
+            food: '🍕',
+            transport: '🚗',
+            shopping: '🛍️',
+            entertainment: '🎬',
+            utilities: '💡',
+            health: '⚕️',
+            salary: '💼',
+            other: '📌'
+        };
+
+        let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+
+        function updateCategoryByType() {
+            const type = document.getElementById('type').value;
+            const categorySelect = document.getElementById('category');
+            if (type === 'income') {
+                categorySelect.value = 'salary';
+            } else {
+                categorySelect.value = 'food';
+            }
+        }
+
+        function addTransaction() {
+            const description = document.getElementById('description').value.trim();
+            const amount = parseInt(document.getElementById('amount').value);
+            const category = document.getElementById('category').value;
+            const type = document.getElementById('type').value;
+
+            if (!description || !amount || amount <= 0) {
+                alert('⚠️ Mohon lengkapi semua field dengan benar!');
+                return;
+            }
+
+            const transaction = {
+                id: Date.now(),
+                description: description,
+                amount: amount,
+                category: category,
+                type: type,
+                date: new Date().toLocaleDateString('id-ID', {
+                    weekday: 'short',
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                })
+            };
+
+            transactions.unshift(transaction);
+            localStorage.setItem('transactions', JSON.stringify(transactions));
+
+            document.getElementById('description').value = '';
+            document.getElementById('amount').value = '';
+            document.getElementById('category').value = 'food';
+            document.getElementById('type').value = 'expense';
+
+            render();
+        }
+
+        function deleteTransaction(id) {
+            if (confirm('Hapus transaksi ini?')) {
+                transactions = transactions.filter(t => t.id !== id);
+                localStorage.setItem('transactions', JSON.stringify(transactions));
+                render();
+            }
+        }
+
+        function render() {
+            const income = transactions
+                .filter(t => t.type === 'income')
+                .reduce((sum, t) => sum + t.amount, 0);
+            const expense = transactions
+                .filter(t => t.type === 'expense')
+                .reduce((sum, t) => sum + t.amount, 0);
+            const balance = income - expense;
+
+            document.getElementById('totalIncome').textContent = 'Rp ' + income.toLocaleString('id-ID');
+            document.getElementById('totalExpense').textContent = 'Rp ' + expense.toLocaleString('id-ID');
+            document.getElementById('balance').textContent = 'Rp ' + balance.toLocaleString('id-ID');
+            document.getElementById('totalTx').textContent = transactions.length;
+
+            const balanceElement = document.getElementById('balance');
+            if (balance < 0) {
+                balanceElement.style.color = 'var(--danger)';
+            } else if (balance > 0) {
+                balanceElement.style.color = 'var(--success)';
+            } else {
+                balanceElement.style.color = 'var(--text-secondary)';
+            }
+
+            const list = document.getElementById('transactionsList');
+
+            if (transactions.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <span class="empty-icon">📊</span>
+                        <p><strong>Belum ada transaksi</strong></p>
+                        <p style="margin-top: 0.5rem;">Mulai catat pengeluaran & pemasukan kamu sekarang!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = transactions
+                .map(t => `
+                    <div class="transaction-item">
+                        <div class="transaction-left">
+                            <div class="transaction-emoji">${categoryEmojis[t.category] || '📌'}</div>
+                            <div class="transaction-info">
+                                <div class="transaction-desc">${t.description}</div>
+                                <div class="transaction-category">${t.date}</div>
+                            </div>
+                        </div>
+                        <div class="transaction-right">
+                            <div class="transaction-amount ${t.type}">
+                                ${t.type === 'income' ? '+' : '-'} Rp ${t.amount.toLocaleString('id-ID')}
+                            </div>
+                            <button class="btn-danger" onclick="deleteTransaction(${t.id})">🗑️</button>
+                        </div>
+                    </div>
+                `)
+                .join('');
+        }
+
+        function toggleDarkMode() {
+            const isDark = document.documentElement.getAttribute('data-mode') === 'dark';
+            const newMode = isDark ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-mode', newMode);
+            localStorage.setItem('darkMode', newMode);
+            document.querySelector('.theme-toggle').textContent = newMode === 'dark' ? '☀️' : '🌙';
+        }
+
+        function initDarkMode() {
+            const darkMode = localStorage.getItem('darkMode');
+            if (darkMode === 'dark' || (!darkMode && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.setAttribute('data-mode', 'dark');
+                document.querySelector('.theme-toggle').textContent = '☀️';
+            }
+        }
+
+        initDarkMode();
+        render();
+
+        document.getElementById('amount').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addTransaction();
+            }
+        });
+
+        document.getElementById('description').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addTransaction();
+            }
+        });
+    </script>
+</body>
+</html>
